@@ -77,8 +77,15 @@ El esquema incluye las **16 tablas normalizadas (`InnoDB`, `utf8mb4`)** con clav
 
 ---
 
-## Despliegue Local (XAMPP / Apache + PHP 8)
+## Despliegue Local (Docker o XAMPP)
 
+**Opción A — Con Docker (1 comando, importa `database/schema.sql` automáticamente):**
+```bash
+docker compose up --build -d
+# Abre http://localhost:8082/login (demo: admin / admin123)
+```
+
+**Opción B — Con XAMPP local (Apache + PHP 8):**
 1. Copia el repositorio dentro de `C:\xampp\htdocs\ApexParts\` y asegúrate de tener `mod_rewrite` habilitado en Apache.
 2. Importa `database/schema.sql` en phpMyAdmin, SQLyog o consola MySQL (`mysql -u root < database/schema.sql`).
 3. *(Opcional)* Define las variables de conexión indicadas en `.env.example` (por defecto apunta a `localhost` / `root` sin contraseña para desarrollo local en XAMPP).
