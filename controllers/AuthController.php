@@ -36,6 +36,7 @@ class AuthController {
                 }
                 
                 $_SESSION['user_id'] = $usuario['id_usuario'];
+                $_SESSION['username'] = $usuario['username'];
                 $_SESSION['nombre'] = $usuario['nombre_completo'];
                 $_SESSION['rol'] = $usuario['id_rol'];
                 

@@ -60,15 +60,17 @@ ApexParts-ERP-POS/
 ├── models/               # 12 modelos PDO (Caja, Cliente, Configuracion, Dashboard, Empleado, Log, Movimiento, Producto, Proveedor, Usuario, Venta, Ventas)
 ├── views/                # 16 carpetas de vistas + layout modular (sidebar, footer, ticket, factura)
 ├── assets/css/           # Animaciones y estilos
+├── database/
+│   └── schema.sql        # Esquema completo MySQL/MariaDB (16 tablas + datos demo seed)
 └── docs/
     └── Modelado_Procesos_APEXPARTS.docx  # Modelado de procesos de negocio UML (UTH)
 ```
 
 ---
 
-## Modelo Relacional Esperado (`apexparts_db`)
+## Modelo Relacional (`database/schema.sql` — `apexparts_db`)
 
-El sistema interactúa con 16 tablas normalizadas en MySQL/MariaDB:
+El esquema incluye las **16 tablas normalizadas (`InnoDB`, `utf8mb4`)** con claves foráneas, índices y datos seed listos para probar:
 - **Seguridad y RR. HH.:** `usuarios`, `roles`, `empleados`, `puestos`, `estados_empleado`, `logs_actividad`, `configuracion`
 - **Comercial e Inventario:** `clientes`, `proveedores`, `productos`, `movimientos`, `tipos_movimiento`, `motivos_movimiento`
 - **Ventas y Caja:** `ventas`, `detalle_ventas`, `arqueos_caja`
@@ -78,9 +80,9 @@ El sistema interactúa con 16 tablas normalizadas en MySQL/MariaDB:
 ## Despliegue Local (XAMPP / Apache + PHP 8)
 
 1. Copia el repositorio dentro de `C:\xampp\htdocs\ApexParts\` y asegúrate de tener `mod_rewrite` habilitado en Apache.
-2. Crea la base de datos `apexparts_db` en MySQL/MariaDB.
+2. Importa `database/schema.sql` en phpMyAdmin, SQLyog o consola MySQL (`mysql -u root < database/schema.sql`).
 3. *(Opcional)* Define las variables de conexión indicadas en `.env.example` (por defecto apunta a `localhost` / `root` sin contraseña para desarrollo local en XAMPP).
-4. Accede desde el navegador a `http://localhost/ApexParts/login`.
+4. Accede desde el navegador a `http://localhost/ApexParts/login` e inicia sesión con las credenciales demo (`admin` / `admin123`).
 
 ---
 

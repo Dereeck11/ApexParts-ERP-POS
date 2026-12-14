@@ -25,14 +25,16 @@ class Dashboard {
                           AND estado != 'ANULADA'";
             $ventasHoy = $this->db->query($sqlVentas)->fetchColumn();
             
-            // 4. Total de usuarios
+            // 4. Total de usuarios y clientes activos
             $totalUsuarios = $this->db->query("SELECT COUNT(*) FROM usuarios")->fetchColumn() ?: 0;
+            $totalClientes = $this->db->query("SELECT COUNT(*) FROM clientes WHERE estado = 'activo' OR estado IS NULL")->fetchColumn() ?: 0;
 
             return [
                 'total_productos' => $totalProductos,
                 'stock_bajo'      => $stockBajo,
                 'ventas_hoy'      => $ventasHoy,
-                'total_usuarios'  => $totalUsuarios
+                'total_usuarios'  => $totalUsuarios,
+                'total_clientes'  => $totalClientes
             ];
 
         } catch (PDOException $e) {
@@ -40,7 +42,8 @@ class Dashboard {
                 'total_productos' => 0,
                 'stock_bajo'      => 0,
                 'ventas_hoy'      => 0,
-                'total_usuarios'  => 0
+                'total_usuarios'  => 0,
+                'total_clientes'  => 0
             ];
         }
     }
@@ -75,14 +78,14 @@ class Dashboard {
      * Obtiene los 5 productos más vendidos del mes
      */
     public function getTopProductos() {
-        $sql = "SELECT p.nombre, SUM(dv.cantidad) as total_vendido
+        $sql = "SELECT p.nombre_producto AS nombre, SUM(dv.cantidad) as total_vendido
                 FROM detalle_ventas dv
                 JOIN productos p ON dv.id_producto = p.id_producto
                 JOIN ventas v ON dv.id_venta = v.id_venta
                 WHERE MONTH(v.fecha) = MONTH(CURDATE()) 
                   AND YEAR(v.fecha) = YEAR(CURDATE())
                   AND v.estado != 'ANULADA'
-                GROUP BY p.id_producto, p.nombre
+                GROUP BY p.id_producto, p.nombre_producto
                 ORDER BY total_vendido DESC
                 LIMIT 5";
         try {

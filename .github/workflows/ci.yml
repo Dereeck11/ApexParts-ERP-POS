@@ -1,0 +1,61 @@
+name: ApexParts ERP-POS CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  php-and-mysql-check:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: pdo, pdo_mysql
+
+      - name: Lint all PHP controllers, models and views
+        run: |
+          find . -path ./.git -prune -o -name "*.php" -print0 | xargs -0 -n1 php -l
+
+      - name: Import and verify apexparts_db schema and models
+        env:
+          APEXPARTS_DB_HOST: 127.0.0.1
+          APEXPARTS_DB_NAME: apexparts_db
+          APEXPARTS_DB_USER: root
+          APEXPARTS_DB_PASS: root
+        run: |
+          mysql -h 127.0.0.1 -uroot -proot < database/schema.sql
+          php -r '
+            require "core/db.php";
+            require "models/Dashboard.php";
+            require "models/Producto.php";
+            require "models/Caja.php";
+            $tables = (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = \"apexparts_db\" AND table_type = \"BASE TABLE\"")->fetchColumn();
+            $dash = new Dashboard($pdo);
+            $m = $dash->getMetricas();
+            $user = $pdo->query("SELECT password_hash FROM usuarios WHERE username = \"admin\"")->fetchColumn();
+            if ($tables < 16 || $m["total_productos"] < 1 || !password_verify("admin123", $user)) {
+              fwrite(STDERR, "Schema or model verification failed\n");
+              exit(1);
+            }
+            echo "Verified ApexParts DB: tables=$tables, products={$m[\"total_productos\"]}, clientes={$m[\"total_clientes\"]}, admin_hash=OK\n";
+          '
