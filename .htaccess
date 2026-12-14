@@ -1,0 +1,13 @@
+Options -Indexes
+RewriteEngine On
+
+# Si la petición es al raíz, no hacer nada (dejar que Apache busque index.php)
+RewriteRule ^$ index.php [L]
+
+# Si el archivo o carpeta existe físicamente, sirvelo directo
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Todo lo demás se envía a index.php como el parámetro 'url'
+RewriteRule ^(.*)$ index.php?url=$1 [QSA,L]
+
