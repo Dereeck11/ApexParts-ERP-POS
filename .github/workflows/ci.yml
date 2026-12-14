@@ -57,5 +57,5 @@ jobs:
               fwrite(STDERR, "Schema or model verification failed\n");
               exit(1);
             }
-            echo "Verified ApexParts DB: tables=$tables, products={$m[\"total_productos\"]}, clientes={$m[\"total_clientes\"]}, admin_hash=OK\n";
+            echo "Verified ApexParts DB: tables=" . $tables . ", products=" . $m["total_productos"] . ", clientes=" . $m["total_clientes"] . ", admin_hash=OK\n";
           '
